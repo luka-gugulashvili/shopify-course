@@ -21,20 +21,6 @@ jobs:
       - name: Install Shopify CLI
         run: npm install -g @shopify/cli
 
-      - name: Get Access Token
-        id: get_token
-        run: |
-          TOKEN=$(curl -s -X POST \
-            "https://${{ secrets.SHOPIFY_STORE }}/admin/oauth/access_token" \
-            -H "Content-Type: application/json" \
-            -d '{
-              "client_id": "${{ secrets.SHOPIFY_CLIENT_ID }}",
-              "client_secret": "${{ secrets.SHOPIFY_CLIENT_SECRET }}",
-              "grant_type": "client_credentials"
-            }' | jq -r '.access_token')
-          echo "::add-mask::$TOKEN"
-          echo "token=$TOKEN" >> $GITHUB_OUTPUT
-
       - name: Determine deployment target
         id: target
         run: |
@@ -54,10 +40,11 @@ jobs:
           fi
 
       - name: Deploy to Shopify
+        env:
+          SHOPIFY_CLI_THEME_TOKEN: ${{ secrets.SHOPIFY_CLI_THEME_TOKEN }}
         run: |
           shopify theme push \
             --store ${{ secrets.SHOPIFY_STORE }} \
-            --password ${{ steps.get_token.outputs.token }} \
             --path . \
             ${{ steps.target.outputs.deploy_flags }} \
             --ignore=config/settings_data.json \
