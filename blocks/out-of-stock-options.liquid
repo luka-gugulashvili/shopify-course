@@ -1,0 +1,87 @@
+{% assign product = closest.product %}
+
+{% capture lists %}
+  {%- unless product == blank or product.has_only_default_variant -%}
+    {%- for option in product.options_with_values -%}
+      {%- assign option_index = forloop.index0 -%}
+
+      {%- capture items -%}
+        {%- for value in option.values -%}
+          {%- assign in_stock = false -%}
+          {%- for variant in product.variants -%}
+            {%- if variant.available and variant.options[option_index] == value.name -%}
+              {%- assign in_stock = true -%}
+              {%- break -%}
+            {%- endif -%}
+          {%- endfor -%}
+          {%- unless in_stock -%}
+            <li>{{ value.name | escape }}</li>
+          {%- endunless -%}
+        {%- endfor -%}
+      {%- endcapture -%}
+
+      {%- if items != blank -%}
+        {%- assign option_name = option.name | downcase | escape -%}
+        <div class="out-of-stock-options__group">
+          <p class="out-of-stock-options__label">{{ block.settings.label | replace: '[option]', option_name }}</p>
+          <ol class="out-of-stock-options__list">
+            {{- items -}}
+          </ol>
+        </div>
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endunless -%}
+{% endcapture %}
+
+{% assign lists = lists | strip %}
+
+{% if lists != blank %}
+  <div
+    class="out-of-stock-options"
+    {{ block.shopify_attributes }}
+  >
+    {{ lists }}
+  </div>
+{% endif %}
+
+{% stylesheet %}
+  .out-of-stock-options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-sm);
+    width: 100%;
+  }
+
+  .out-of-stock-options__label {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .out-of-stock-options__list {
+    margin: 0;
+    padding-inline-start: 1.5em;
+    list-style: decimal;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Out of stock options",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Label",
+      "default": "Out of stock [option]s:",
+      "info": "[option] is replaced with the option name, such as size or color."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Out of stock options",
+      "category": "t:categories.product"
+    }
+  ]
+}
+{% endschema %}
