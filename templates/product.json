@@ -273,6 +273,13 @@
               },
               "block_order": []
             },
+            "out_of_stock_options": {
+              "type": "out-of-stock-options",
+              "settings": {
+                "label": "Out of stock [option]s:"
+              },
+              "blocks": {}
+            },
             "text_aEtTtq": {
               "type": "text",
               "name": "t:names.product_description",
@@ -330,6 +337,7 @@
             "divider_VJhene",
             "variant_picker_R3rGDr",
             "buy_buttons_eYQEYi",
+            "out_of_stock_options",
             "text_aEtTtq",
             "text_material"
           ]
