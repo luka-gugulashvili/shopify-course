@@ -1,0 +1,60 @@
+{% assign care_guide = closest.product.metafields.custom.care_guide.value %}
+
+{% if care_guide != blank %}
+  <div
+    class="care-guide"
+    {{ block.shopify_attributes }}
+  >
+    {% if care_guide.icon.value != blank %}
+      {{ care_guide.icon.value | image_url: width: 96 | image_tag: class: 'care-guide__icon', width: 48, height: 48, loading: 'lazy' }}
+    {% endif %}
+    <div>
+      <p class="care-guide__title">{{ care_guide.title.value | escape }}</p>
+      <p class="care-guide__description">{{ care_guide.description.value | escape | newline_to_br }}</p>
+    </div>
+  </div>
+{% endif %}
+
+{% stylesheet %}
+  .care-guide {
+    display: flex;
+    gap: var(--gap-md);
+    align-items: flex-start;
+    width: 100%;
+  }
+
+  .care-guide__icon {
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+  }
+
+  .care-guide__title,
+  .care-guide__description {
+    margin: 0;
+  }
+
+  .care-guide__title {
+    font-weight: 600;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Care guide",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Shows the care guide linked to the product in the care_guide metafield."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Care guide",
+      "category": "t:categories.product"
+    }
+  ]
+}
+{% endschema %}
