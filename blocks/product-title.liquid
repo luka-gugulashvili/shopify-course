@@ -6,6 +6,16 @@
   {% render 'text', fallback_text: product_title, block: block %}
 {% else %}
   {% assign product_title = '<p role="heading" aria-level="3">' | append: closest.product.title | append: '</p>' %}
+  {% liquid
+    assign show_quick_add_icon = false
+    if template.name == 'collection' and settings.quick_add
+      assign show_quick_add_icon = true
+    endif
+  %}
+
+  {% if show_quick_add_icon %}
+    <div class="product-title-row">
+  {% endif %}
   <a
     class="contents user-select-text"
     ref="productTitleLink"
@@ -13,6 +23,10 @@
   >
     {% render 'text', fallback_text: product_title, block: block %}
   </a>
+  {% if show_quick_add_icon %}
+      {% render 'quick-add-icon', product: closest.product, section_id: section.id, block_id: block.id %}
+    </div>
+  {% endif %}
 {% endif %}
 
 {% schema %}
