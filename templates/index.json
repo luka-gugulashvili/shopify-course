@@ -6,8 +6,7 @@
  * or related systems. Please exercise caution as any changes
  * made to this file may be overwritten.
  * ------------------------------------------------------------
- */
-{
+ */{
   "sections": {
     "hero_ENPnwJ": {
       "type": "hero",
@@ -118,6 +117,53 @@
         "reflection_opacity": 75,
         "padding-block-start": 40,
         "padding-block-end": 40
+      }
+    },
+    "hero_banner": {
+      "type": "hero-banner",
+      "blocks": {
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Fall / Winter 2026"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Our new collection is an ode to calm days outside. Warm layers, soft knits and colours taken from the fields.</p>"
+          }
+        },
+        "buttons": {
+          "type": "buttons",
+          "settings": {
+            "label_1": "Shop pants",
+            "link_1": "shopify://collections/pants",
+            "label_2": "Shop shirts",
+            "link_2": "shopify://collections/shirts",
+            "border_color": "white",
+            "text_color": "white"
+          }
+        }
+      },
+      "block_order": [
+        "heading",
+        "text",
+        "buttons"
+      ],
+      "settings": {
+        "media_type": "image",
+        "image": "shopify://shop_images/hero-fall-fashion.jpg",
+        "video_title": "Background video",
+        "height": "medium",
+        "show_overlay": true,
+        "overlay_opacity": 20,
+        "content_alignment": "center",
+        "text_color": "white",
+        "text_shadow": false,
+        "show_box": true,
+        "box_color": "black",
+        "box_opacity": 90
       }
     },
     "hero_jVaWmY": {
@@ -407,6 +453,7 @@
   },
   "order": [
     "hero_ENPnwJ",
+    "hero_banner",
     "hero_jVaWmY",
     "product_list_fa6P9H"
   ]
