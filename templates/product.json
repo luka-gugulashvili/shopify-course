@@ -330,6 +330,11 @@
                 "padding-inline-end": 0
               },
               "blocks": {}
+            },
+            "care_guide": {
+              "type": "care-guide",
+              "settings": {},
+              "blocks": {}
             }
           },
           "block_order": [
@@ -339,7 +344,8 @@
             "buy_buttons_eYQEYi",
             "out_of_stock_options",
             "text_aEtTtq",
-            "text_material"
+            "text_material",
+            "care_guide"
           ]
         }
       },
