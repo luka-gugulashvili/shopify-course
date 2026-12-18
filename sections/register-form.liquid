@@ -1,0 +1,254 @@
+{% liquid
+  assign access_token = shop.metafields.custom.storefront_access_token.value
+%}
+
+<div
+  class="section section--page-width spacing-style"
+  style="{% render 'spacing-padding', settings: section.settings %}"
+>
+  <div class="register-form">
+    {% if section.settings.heading != blank %}
+      <h1 class="register-form__heading h2">{{ section.settings.heading | escape }}</h1>
+    {% endif %}
+
+    {% if access_token == blank and request.design_mode %}
+      <p>Add a public Storefront API token to the shop metafield custom.storefront_access_token to use this form.</p>
+    {% endif %}
+
+    <register-form-component
+      data-endpoint="{{ shop.secure_url }}/api/2026-10/graphql.json"
+      data-access-token="{{ access_token | escape }}"
+      data-submit-text="{{ section.settings.submit_text | escape }}"
+      data-loading-text="{{ section.settings.loading_text | escape }}"
+      data-success-message="{{ section.settings.success_message | escape }}"
+      data-error-message="{{ section.settings.error_message | escape }}"
+    >
+      <form
+        ref="form"
+        on:submit="/handleSubmit"
+      >
+        <fieldset
+          class="register-form__fields"
+          ref="fields"
+        >
+          <label class="register-form__field">
+            <span>{{ section.settings.first_name_label | escape }}</span>
+            <input
+              class="register-form__input"
+              type="text"
+              name="first_name"
+              autocomplete="given-name"
+            >
+          </label>
+          <label class="register-form__field">
+            <span>{{ section.settings.last_name_label | escape }}</span>
+            <input
+              class="register-form__input"
+              type="text"
+              name="last_name"
+              autocomplete="family-name"
+            >
+          </label>
+          <label class="register-form__field register-form__field--wide">
+            <span>{{ section.settings.email_label | escape }}</span>
+            <input
+              class="register-form__input"
+              type="email"
+              name="email"
+              autocomplete="email"
+              required
+            >
+          </label>
+          <label class="register-form__field register-form__field--wide">
+            <span>{{ section.settings.password_label | escape }}</span>
+            <input
+              class="register-form__input"
+              type="password"
+              name="password"
+              autocomplete="new-password"
+              minlength="5"
+              maxlength="40"
+              required
+            >
+          </label>
+          <button
+            class="button register-form__submit"
+            type="submit"
+          >
+            <span ref="submitText">{{ section.settings.submit_text | escape }}</span>
+          </button>
+        </fieldset>
+      </form>
+      <p
+        class="register-form__message"
+        role="status"
+        ref="message"
+      ></p>
+    </register-form-component>
+  </div>
+</div>
+
+<script
+  src="{{ 'register-form.js' | asset_url }}"
+  type="module"
+></script>
+
+{% stylesheet %}
+  .register-form {
+    width: 100%;
+    max-width: 520px;
+    margin-inline: auto;
+  }
+
+  .register-form__heading {
+    margin-block: 0 var(--margin-lg);
+  }
+
+  .register-form__fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--gap-md);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    transition: opacity var(--animation-speed) var(--animation-easing);
+  }
+
+  .register-form__fields:disabled {
+    opacity: 0.5;
+    cursor: progress;
+  }
+
+  .register-form__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-2xs);
+    min-width: 0;
+  }
+
+  .register-form__field--wide,
+  .register-form__submit {
+    grid-column: 1 / -1;
+  }
+
+  .register-form__input {
+    width: 100%;
+    padding: var(--padding-sm) var(--padding-md);
+    font: inherit;
+    color: inherit;
+    background-color: transparent;
+    border: 1px solid rgb(var(--color-foreground-rgb) / 0.3);
+    border-radius: var(--style-border-radius-inputs);
+  }
+
+  .register-form__message {
+    margin-block: var(--margin-md) 0;
+    padding: var(--padding-sm) var(--padding-md);
+    border: 1px solid currentColor;
+    border-radius: var(--style-border-radius-inputs);
+  }
+
+  .register-form__message:not([data-type]) {
+    display: none;
+  }
+
+  .register-form__message[data-type='success'] {
+    color: #1a7f37;
+  }
+
+  .register-form__message[data-type='error'] {
+    color: #c5221f;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Registration form",
+  "class": "section-wrapper",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Create account"
+    },
+    {
+      "type": "text",
+      "id": "first_name_label",
+      "label": "First name label",
+      "default": "First name"
+    },
+    {
+      "type": "text",
+      "id": "last_name_label",
+      "label": "Last name label",
+      "default": "Last name"
+    },
+    {
+      "type": "text",
+      "id": "email_label",
+      "label": "Email label",
+      "default": "Email"
+    },
+    {
+      "type": "text",
+      "id": "password_label",
+      "label": "Password label",
+      "default": "Password"
+    },
+    {
+      "type": "text",
+      "id": "submit_text",
+      "label": "Button text",
+      "default": "Create account"
+    },
+    {
+      "type": "text",
+      "id": "loading_text",
+      "label": "Button text while sending",
+      "default": "Creating account..."
+    },
+    {
+      "type": "text",
+      "id": "success_message",
+      "label": "Success message",
+      "default": "Your account has been created."
+    },
+    {
+      "type": "text",
+      "id": "error_message",
+      "label": "General error message",
+      "default": "Something went wrong. Please try again."
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Top padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 84
+    }
+  ],
+  "presets": [
+    {
+      "name": "Registration form",
+      "category": "t:categories.forms"
+    }
+  ]
+}
+{% endschema %}
