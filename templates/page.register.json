@@ -1,0 +1,15 @@
+{
+  "sections": {
+    "main": {
+      "type": "register-form",
+      "settings": {
+        "heading": "Create account",
+        "padding-block-start": 48,
+        "padding-block-end": 84
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}
