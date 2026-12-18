@@ -136,10 +136,50 @@
         "padding-block-start": 32,
         "padding-block-end": 84
       }
+    },
+    "faq": {
+      "type": "faq",
+      "blocks": {
+        "question_1": {
+          "type": "question",
+          "settings": {
+            "question": "Frequently asked question",
+            "answer": "<p>Use this text to answer questions in as much detail as possible for your customers.</p>",
+            "open_by_default": true
+          }
+        },
+        "question_2": {
+          "type": "question",
+          "settings": {
+            "question": "How long does delivery take?",
+            "answer": "<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>",
+            "open_by_default": false
+          }
+        },
+        "question_3": {
+          "type": "question",
+          "settings": {
+            "question": "Can I return a product?",
+            "answer": "<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>",
+            "open_by_default": false
+          }
+        }
+      },
+      "block_order": [
+        "question_1",
+        "question_2",
+        "question_3"
+      ],
+      "settings": {
+        "heading": "Frequently asked questions",
+        "padding-block-start": 0,
+        "padding-block-end": 84
+      }
     }
   },
   "order": [
     "main",
-    "form"
+    "form",
+    "faq"
   ]
 }
