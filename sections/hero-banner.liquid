@@ -1,0 +1,507 @@
+{% liquid
+  assign banner = section.settings
+  assign black = '#0C0C0C'
+  assign white = '#FFFFFF'
+
+  assign show_video = false
+  if banner.media_type == 'video' and banner.video_url != blank
+    assign show_video = true
+  endif
+
+  assign overlay_opacity = banner.overlay_opacity | divided_by: 100.0
+  assign box_opacity = banner.box_opacity | divided_by: 100.0
+
+  if banner.text_color == 'black'
+    assign text_color = black
+    assign shadow_color = 'rgb(255 255 255 / 0.6)'
+  else
+    assign text_color = white
+    assign shadow_color = 'rgb(0 0 0 / 0.6)'
+  endif
+
+  if banner.box_color == 'black'
+    assign box_rgb = '12 12 12'
+  else
+    assign box_rgb = '255 255 255'
+  endif
+
+  if section.index == 1
+    assign loading = 'eager'
+    assign fetchpriority = 'high'
+  else
+    assign loading = 'lazy'
+    assign fetchpriority = 'auto'
+  endif
+%}
+
+<div
+  class="
+    hero-banner hero-banner--{{ banner.height }} hero-banner--{{ banner.content_alignment }}
+    {% if banner.show_box %}hero-banner--box{% endif %}
+    {% if banner.text_shadow %}hero-banner--shadow{% endif %}
+  "
+  style="
+    --hero-banner-text: {{ text_color }};
+    --hero-banner-shadow: {{ shadow_color }};
+    --hero-banner-box: rgb({{ box_rgb }} / {{ box_opacity }});
+    --hero-banner-overlay: rgb(0 0 0 / {{ overlay_opacity }});
+  "
+>
+  <div class="hero-banner__media">
+    {% if show_video %}
+      {% liquid
+        assign video_id = banner.video_url.id
+        if banner.video_url.type == 'youtube'
+          assign video_src = 'https://www.youtube-nocookie.com/embed/' | append: video_id | append: '?autoplay=1&mute=1&loop=1&controls=0&playsinline=1&rel=0&playlist=' | append: video_id
+        else
+          assign video_src = 'https://player.vimeo.com/video/' | append: video_id | append: '?background=1&autoplay=1&muted=1&loop=1'
+        endif
+      %}
+      <iframe
+        class="hero-banner__video"
+        src="{{ video_src }}"
+        title="{{ banner.video_title | escape }}"
+        allow="autoplay; encrypted-media; picture-in-picture"
+        referrerpolicy="strict-origin-when-cross-origin"
+        loading="{{ loading }}"
+        tabindex="-1"
+      ></iframe>
+    {% elsif banner.image != blank %}
+      {{
+        banner.image
+        | image_url: width: 3840
+        | image_tag:
+          class: 'hero-banner__image',
+          sizes: '100vw',
+          widths: '375, 750, 1100, 1500, 1920, 2560, 3840',
+          loading: loading,
+          fetchpriority: fetchpriority
+      }}
+    {% else %}
+      {{ 'hero-apparel-1' | placeholder_svg_tag: 'hero-banner__image hero-banner__placeholder' }}
+    {% endif %}
+  </div>
+
+  {% if banner.show_overlay %}
+    <div class="hero-banner__overlay"></div>
+  {% endif %}
+
+  {% if section.blocks.size > 0 %}
+    <div class="hero-banner__content">
+      {% for block in section.blocks %}
+        {% case block.type %}
+          {% when 'heading' %}
+            {% if block.settings.heading != blank %}
+              <h2
+                class="hero-banner__heading"
+                {{ block.shopify_attributes }}
+              >
+                {{ block.settings.heading | escape }}
+              </h2>
+            {% endif %}
+          {% when 'text' %}
+            {% if block.settings.text != blank %}
+              <div
+                class="hero-banner__text"
+                {{ block.shopify_attributes }}
+              >
+                {{ block.settings.text }}
+              </div>
+            {% endif %}
+          {% when 'buttons' %}
+            {% liquid
+              assign cta_border = white
+              if block.settings.border_color == 'black'
+                assign cta_border = black
+              endif
+              assign cta_text = white
+              if block.settings.text_color == 'black'
+                assign cta_text = black
+              endif
+            %}
+            {% if block.settings.label_1 != blank or block.settings.label_2 != blank %}
+              <div
+                class="hero-banner__buttons"
+                style="--hero-banner-cta-border: {{ cta_border }}; --hero-banner-cta-text: {{ cta_text }};"
+                {{ block.shopify_attributes }}
+              >
+                {% if block.settings.label_1 != blank %}
+                  <a
+                    class="hero-banner__button"
+                    href="{{ block.settings.link_1 | default: '#' }}"
+                  >
+                    {{- block.settings.label_1 | escape -}}
+                  </a>
+                {% endif %}
+                {% if block.settings.label_2 != blank %}
+                  <a
+                    class="hero-banner__button"
+                    href="{{ block.settings.link_2 | default: '#' }}"
+                  >
+                    {{- block.settings.label_2 | escape -}}
+                  </a>
+                {% endif %}
+              </div>
+            {% endif %}
+        {% endcase %}
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+
+{% stylesheet %}
+  .hero-banner {
+    --hero-banner-height: 560px;
+
+    position: relative;
+    display: grid;
+    align-items: center;
+    justify-items: center;
+    min-height: var(--hero-banner-height);
+    padding: var(--padding-xl) var(--page-margin, 20px);
+    overflow: hidden;
+    color: var(--hero-banner-text);
+  }
+
+  .hero-banner--small {
+    --hero-banner-height: 400px;
+  }
+
+  .hero-banner--large {
+    --hero-banner-height: 720px;
+  }
+
+  .hero-banner--left {
+    justify-items: left;
+  }
+
+  .hero-banner--right {
+    justify-items: right;
+  }
+
+  .hero-banner__media,
+  .hero-banner__overlay {
+    position: absolute;
+    inset: 0;
+  }
+
+  .hero-banner__media {
+    container-type: size;
+  }
+
+  .hero-banner__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .hero-banner__placeholder {
+    background-color: rgb(var(--color-foreground-rgb) / 0.1);
+  }
+
+  .hero-banner__video {
+    position: absolute;
+    inset-block-start: 50%;
+    left: 50%;
+    width: max(100cqw, 177.78cqh);
+    height: max(100cqh, 56.25cqw);
+    translate: -50% -50%;
+    border: 0;
+    pointer-events: none;
+  }
+
+  .hero-banner__overlay {
+    background-color: var(--hero-banner-overlay);
+  }
+
+  .hero-banner__content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-lg);
+    width: 100%;
+    max-width: 480px;
+    text-align: center;
+  }
+
+  .hero-banner--left .hero-banner__content {
+    text-align: left;
+  }
+
+  .hero-banner--right .hero-banner__content {
+    text-align: right;
+  }
+
+  .hero-banner--box .hero-banner__content {
+    padding: var(--padding-3xl) var(--padding-2xl);
+    background-color: var(--hero-banner-box);
+  }
+
+  .hero-banner .hero-banner__heading,
+  .hero-banner .hero-banner__text,
+  .hero-banner .hero-banner__text p {
+    margin: 0;
+    color: inherit;
+  }
+
+  .hero-banner--shadow .hero-banner__heading,
+  .hero-banner--shadow .hero-banner__text {
+    text-shadow: 0 2px 8px var(--hero-banner-shadow);
+  }
+
+  .hero-banner__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-md);
+    justify-content: center;
+  }
+
+  .hero-banner--left .hero-banner__buttons {
+    justify-content: left;
+  }
+
+  .hero-banner--right .hero-banner__buttons {
+    justify-content: right;
+  }
+
+  .hero-banner__button {
+    flex: 0 1 180px;
+    padding: var(--padding-md) var(--padding-lg);
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    text-transform: uppercase;
+    color: var(--hero-banner-cta-text);
+    border: 1px solid var(--hero-banner-cta-border);
+  }
+
+  .hero-banner__button:hover {
+    text-decoration: underline;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Hero banner",
+  "class": "section-wrapper",
+  "max_blocks": 3,
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Media"
+    },
+    {
+      "type": "select",
+      "id": "media_type",
+      "label": "Media type",
+      "options": [
+        { "value": "image", "label": "Image" },
+        { "value": "video", "label": "Video" }
+      ],
+      "default": "image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image",
+      "visible_if": "{{ section.settings.media_type == 'image' }}"
+    },
+    {
+      "type": "video_url",
+      "id": "video_url",
+      "label": "Video link",
+      "accept": ["youtube", "vimeo"],
+      "info": "YouTube or Vimeo. Plays without sound, in a loop.",
+      "visible_if": "{{ section.settings.media_type == 'video' }}"
+    },
+    {
+      "type": "text",
+      "id": "video_title",
+      "label": "Video description",
+      "default": "Background video",
+      "info": "Read out by screen readers.",
+      "visible_if": "{{ section.settings.media_type == 'video' }}"
+    },
+    {
+      "type": "select",
+      "id": "height",
+      "label": "Height",
+      "options": [
+        { "value": "small", "label": "Small" },
+        { "value": "medium", "label": "Medium" },
+        { "value": "large", "label": "Large" }
+      ],
+      "default": "medium"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_overlay",
+      "label": "Dark overlay",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Overlay opacity",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 30,
+      "visible_if": "{{ section.settings.show_overlay }}"
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text_alignment",
+      "id": "content_alignment",
+      "label": "Content alignment",
+      "default": "center"
+    },
+    {
+      "type": "select",
+      "id": "text_color",
+      "label": "Text color",
+      "options": [
+        { "value": "black", "label": "Black" },
+        { "value": "white", "label": "White" }
+      ],
+      "default": "white"
+    },
+    {
+      "type": "checkbox",
+      "id": "text_shadow",
+      "label": "Text shadow",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Background box"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_box",
+      "label": "Show box",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "box_color",
+      "label": "Box color",
+      "options": [
+        { "value": "black", "label": "Black" },
+        { "value": "white", "label": "White" }
+      ],
+      "default": "black",
+      "visible_if": "{{ section.settings.show_box }}"
+    },
+    {
+      "type": "range",
+      "id": "box_opacity",
+      "label": "Box opacity",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100,
+      "visible_if": "{{ section.settings.show_box }}"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "heading",
+      "name": "Heading",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Fall / Winter"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Text",
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Introduce your new collection in a sentence or two.</p>"
+        }
+      ]
+    },
+    {
+      "type": "buttons",
+      "name": "Buttons",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Leave a label empty to hide that button."
+        },
+        {
+          "type": "text",
+          "id": "label_1",
+          "label": "First button label",
+          "default": "Shop men"
+        },
+        {
+          "type": "url",
+          "id": "link_1",
+          "label": "First button link"
+        },
+        {
+          "type": "text",
+          "id": "label_2",
+          "label": "Second button label",
+          "default": "Shop women"
+        },
+        {
+          "type": "url",
+          "id": "link_2",
+          "label": "Second button link"
+        },
+        {
+          "type": "select",
+          "id": "border_color",
+          "label": "Border color",
+          "options": [
+            { "value": "black", "label": "Black" },
+            { "value": "white", "label": "White" }
+          ],
+          "default": "white"
+        },
+        {
+          "type": "select",
+          "id": "text_color",
+          "label": "Text color",
+          "options": [
+            { "value": "black", "label": "Black" },
+            { "value": "white", "label": "White" }
+          ],
+          "default": "white"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hero banner",
+      "category": "t:categories.banners",
+      "blocks": [
+        { "type": "heading" },
+        { "type": "text" },
+        { "type": "buttons" }
+      ]
+    }
+  ]
+}
+{% endschema %}
